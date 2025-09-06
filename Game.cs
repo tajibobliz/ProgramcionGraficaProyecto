@@ -3,7 +3,6 @@ using OpenTK.Graphics;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Input;
 using System.Drawing;
-using Color = System.Drawing.Color;
 
 namespace Proyecto3D
 {
@@ -21,29 +20,16 @@ namespace Proyecto3D
             GL.ClearColor(Color.Black);
             GL.Enable(EnableCap.DepthTest);
 
-            // Crear los objetos 
-            computadora = new Objetos("Computadora");
+            // 🔹 Cargar computadora desde archivo JSON
+            try
+            {
+                computadora = Objetos.CargarDesdeJson("Data/computadora.json");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error al cargar JSON: " + ex.Message);
+            }
 
-            // Crear las partes
-            var monitor = new Partes("Monitor", Poligono.Cubo(2, 1.5f, 0.2f));
-            var cpu = new Partes("CPU", Poligono.Cubo(1, 2, 0.5f));
-            var teclado = new Partes("Teclado", Poligono.Cubo(2, 0.2f, 0.8f));
-            var mouse = new Partes("Mouse", Poligono.Cubo(0.5f, 0.2f, 0.4f));
-
-            // Posicionar las partes
-            monitor.SetPosicion(0, 1.5f, 0);        // Centro, arriba
-            cpu.SetPosicion(2.5f, 1.0f, 0);         // Derecha del monitor
-            teclado.SetPosicion(0, 0.1f, -2.0f);    // Delante del monitor
-            mouse.SetPosicion(1.5f, 0.1f, -2.0f);   // Al lado del teclado
-
-            // Agregar las partes al objeto
-            computadora.AgregarParte(monitor);
-            computadora.AgregarParte(cpu);
-            computadora.AgregarParte(teclado);
-            computadora.AgregarParte(mouse);
-
-            cpu.Rotar(0, 1, 0, 85); // Rotar el CPU
-            mouse.Rotar(0, 1, 0, 85); // Rotar el mouse                        
         }
 
         protected override void OnResize(System.EventArgs e)
@@ -56,7 +42,7 @@ namespace Proyecto3D
 
             float aspect = Width / (float)Height;
             Matrix4 perspective = Matrix4.CreatePerspectiveFieldOfView(
-                MathHelper.PiOver4, aspect, 0.1f, 50f); // Reducir distancia máxima a 50
+                MathHelper.PiOver4, aspect, 0.1f, 50f);
             GL.LoadMatrix(ref perspective);
         }
 
@@ -67,24 +53,6 @@ namespace Proyecto3D
             if (Keyboard.GetState().IsKeyDown(Key.Escape))
                 Exit();
 
-            // Quitamos la rotación automática del monitor
-            // computadora.GetParte("Monitor").Rotar(0, 1, 0, 1.0f);
-
-            // Si quieres rotar solo con una tecla, puedes hacer:
-            if (Keyboard.GetState().IsKeyDown(Key.R))
-            {
-                computadora.GetParte("Monitor").Rotar(0, 1, 0, 1.0f);
-            }
-            var cpu = computadora.GetParte("CPU");
-            if (Keyboard.GetState().IsKeyDown(Key.C))
-            {
-                cpu.Rotar(0, 1, 0, 1.0f); // Rotar el CPU en el eje X
-            }
-            var mouse = computadora.GetParte("Mouse");
-            if (Keyboard.GetState().IsKeyDown(Key.M))
-            {
-                mouse.Rotar(0, 1, 0, 1.0f); // Rotar el mouse en el eje Y
-            }
         }
 
         protected override void OnRenderFrame(FrameEventArgs e)
@@ -95,22 +63,18 @@ namespace Proyecto3D
             GL.MatrixMode(MatrixMode.Modelview);
             GL.LoadIdentity();
 
-            // Vista desde ángulo superior frontal
+            // 🔹 Cámara (vista superior frontal)
             Matrix4 lookAt = Matrix4.LookAt(
-                0, 2, 9,     // eye position: arriba-derecha-atrás
-                0, 1, 0,     // target position: centro de la escena
-                0, 1, 0      // up vector
+                0, 2, 9,     // posición del ojo
+                0, 1, 0,     // centro de la escena
+                0, 1, 0      // vector "arriba"
             );
             GL.LoadMatrix(ref lookAt);
 
+            // 🔹 Dibujar computadora
             computadora.Dibujar();
 
             SwapBuffers();
         }
-
-
-
-
-
     }
 }

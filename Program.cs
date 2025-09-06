@@ -6,9 +6,9 @@ namespace Proyecto3D
     {
         static void Main(string[] args)
         {
-            using (Game game = new Game(800, 600, "Componentes de la Computadora"))
+            using (Game game = new Game(800, 600, "Computadora 3D"))
             {
-                game.Run(50.0); // Corre a 60 FPS
+                game.Run(60.0);
             }
         }
     }
